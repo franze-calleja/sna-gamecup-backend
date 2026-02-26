@@ -2,16 +2,17 @@ services:
   postgres:
     image: postgres:17
     container_name: sna_game_cup_postgres
+    env_file: .env
     environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: asta0221
-      POSTGRES_DB: sna
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d sna"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -21,11 +22,12 @@ services:
     build: .
     ports:
       - "8000:8000"
+    env_file: .env
     environment:
-      DATABASE_URL: postgres://user:asta0221@postgres:5432/sna
-      JWT_SECRET: change-me-in-production
-      JWT_EXPIRATION_HOURS: "24"
-      APP_ENV: production
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION_HOURS=${JWT_EXPIRATION_HOURS}
+      - APP_ENV=${APP_ENV}
     depends_on:
       postgres:
         condition: service_healthy
