@@ -3,9 +3,10 @@ pub mod health;
 pub mod users;
 
 use axum::Router;
+
 use crate::state::AppState;
 
-/// Combines all route modules into a single router.
+/// Combines all feature modules into a single router mounted at /api/v1.
 pub fn api_router() -> Router<AppState> {
     Router::new()
         .nest("/health", health::router())

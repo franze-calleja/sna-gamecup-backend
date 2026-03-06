@@ -18,7 +18,7 @@ mod db;
 mod error;
 mod middleware;
 mod models;
-mod routes;
+mod modules;
 mod state;
 mod utils;
 
@@ -30,17 +30,17 @@ use utoipa_swagger_ui::SwaggerUi;
 #[derive(OpenApi)]
 #[openapi(
     paths(
-        routes::health::health_check,
-        routes::auth::register,
-        routes::auth::login,
-        routes::users::get_me,
-        routes::users::get_user_by_id,
+        modules::health::routes::health_check,
+        modules::auth::routes::register,
+        modules::auth::routes::login,
+        modules::users::routes::get_me,
+        modules::users::routes::get_user_by_id,
     ),
     components(schemas(
-        models::user::UserResponse,
-        models::user::CreateUserRequest,
-        models::user::LoginRequest,
-        models::user::AuthResponse,
+        modules::users::schema::UserResponse,
+        modules::auth::schema::CreateUserRequest,
+        modules::auth::schema::LoginRequest,
+        modules::auth::schema::AuthResponse,
     )),
     tags(
         (name = "health", description = "Health check"),
@@ -102,7 +102,7 @@ async fn main() -> anyhow::Result<()> {
 
     // ── Router ───────────────────────────────────────────────────────────────
     let app = Router::new()
-        .nest("/api/v1", routes::api_router())
+        .nest("/api/v1", modules::api_router())
         .with_state(state)
         .merge(SwaggerUi::new("/docs").url("/api-docs/openapi.json", ApiDoc::openapi()))
         .layer(

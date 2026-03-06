@@ -1,24 +1,17 @@
 use axum::{
     extract::{Path, State},
-    routing::get,
-    Json, Router,
+    Json,
 };
 use uuid::Uuid;
 
 use crate::{
-    error::{AppError, AppResult},
+    error::AppResult,
     middleware::auth::AuthUser,
-    models::user::{User, UserResponse},
     state::AppState,
 };
 
-pub fn router() -> Router<AppState> {
-    Router::new()
-        .route("/me", get(get_me))
-        .route("/{id}", get(get_user_by_id))
-}
+use super::{schema::UserResponse, service};
 
-/// GET /users/me — returns the authenticated user's profile.
 #[utoipa::path(
     get,
     path = "/api/v1/users/me",
@@ -29,20 +22,14 @@ pub fn router() -> Router<AppState> {
         (status = 401, description = "Missing or invalid token"),
     )
 )]
-pub(crate) async fn get_me(
+pub async fn get_me(
     State(state): State<AppState>,
     auth_user: AuthUser,
 ) -> AppResult<Json<UserResponse>> {
-    let user = sqlx::query_as::<_, User>("SELECT * FROM users WHERE id = $1")
-        .bind(auth_user.user_id)
-        .fetch_optional(&state.db)
-        .await?
-        .ok_or_else(|| AppError::NotFound("User not found".to_string()))?;
-
-    Ok(Json(user.into()))
+    let user = service::get_user_by_id(&state, auth_user.user_id).await?;
+    Ok(Json(user))
 }
 
-/// GET /users/:id — returns a user by ID.
 #[utoipa::path(
     get,
     path = "/api/v1/users/{id}",
@@ -57,15 +44,10 @@ pub(crate) async fn get_me(
         (status = 404, description = "User not found"),
     )
 )]
-pub(crate) async fn get_user_by_id(
+pub async fn get_user_by_id(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> AppResult<Json<UserResponse>> {
-    let user = sqlx::query_as::<_, User>("SELECT * FROM users WHERE id = $1")
-        .bind(id)
-        .fetch_optional(&state.db)
-        .await?
-        .ok_or_else(|| AppError::NotFound(format!("User {} not found", id)))?;
-
-    Ok(Json(user.into()))
+    let user = service::get_user_by_id(&state, id).await?;
+    Ok(Json(user))
 }
