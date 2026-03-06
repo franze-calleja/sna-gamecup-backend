@@ -24,6 +24,51 @@ mod utils;
 
 use config::Config;
 use state::AppState;
+use utoipa::OpenApi;
+use utoipa_swagger_ui::SwaggerUi;
+
+#[derive(OpenApi)]
+#[openapi(
+    paths(
+        routes::health::health_check,
+        routes::auth::register,
+        routes::auth::login,
+        routes::users::get_me,
+        routes::users::get_user_by_id,
+    ),
+    components(schemas(
+        models::user::UserResponse,
+        models::user::CreateUserRequest,
+        models::user::LoginRequest,
+        models::user::AuthResponse,
+    )),
+    tags(
+        (name = "health", description = "Health check"),
+        (name = "auth", description = "Registration and login"),
+        (name = "users", description = "User profile endpoints"),
+    ),
+    modifiers(&SecurityAddon),
+    info(title = "SNA Game Cup API", version = "1.0.0"),
+)]
+struct ApiDoc;
+
+struct SecurityAddon;
+
+impl utoipa::Modify for SecurityAddon {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        if let Some(components) = openapi.components.as_mut() {
+            components.add_security_scheme(
+                "bearer_auth",
+                utoipa::openapi::security::SecurityScheme::Http(
+                    utoipa::openapi::security::HttpBuilder::new()
+                        .scheme(utoipa::openapi::security::HttpAuthScheme::Bearer)
+                        .bearer_format("JWT")
+                        .build(),
+                ),
+            );
+        }
+    }
+}
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -59,6 +104,7 @@ async fn main() -> anyhow::Result<()> {
     let app = Router::new()
         .nest("/api/v1", routes::api_router())
         .with_state(state)
+        .merge(SwaggerUi::new("/docs").url("/api-docs/openapi.json", ApiDoc::openapi()))
         .layer(
             tower::ServiceBuilder::new()
                 .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid))

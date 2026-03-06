@@ -47,6 +47,10 @@ jsonwebtoken = "9"
 # Validation
 validator = { version = "0.20", features = ["derive"] }
 
+# OpenAPI / Swagger
+utoipa = { version = "5", features = ["chrono", "uuid"] }
+utoipa-swagger-ui = { version = "9", features = ["axum"] }
+
 [profile.release]
 opt-level = 3
 lto = true

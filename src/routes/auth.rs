@@ -3,7 +3,7 @@ use validator::Validate;
 
 use crate::{
     error::{AppError, AppResult},
-    models::user::{AuthResponse, CreateUserRequest, LoginRequest, User, UserResponse},
+    models::user::{AuthResponse, CreateUserRequest, LoginRequest, User},
     state::AppState,
     utils::jwt,
     utils::password,
@@ -16,7 +16,18 @@ pub fn router() -> Router<AppState> {
 }
 
 /// POST /auth/register
-async fn register(
+#[utoipa::path(
+    post,
+    path = "/api/v1/auth/register",
+    tag = "auth",
+    request_body = CreateUserRequest,
+    responses(
+        (status = 200, description = "Registration successful", body = AuthResponse),
+        (status = 409, description = "Email already in use"),
+        (status = 422, description = "Validation error"),
+    )
+)]
+pub(crate) async fn register(
     State(state): State<AppState>,
     Json(payload): Json<CreateUserRequest>,
 ) -> AppResult<Json<AuthResponse>> {
@@ -64,7 +75,17 @@ async fn register(
 }
 
 /// POST /auth/login
-async fn login(
+#[utoipa::path(
+    post,
+    path = "/api/v1/auth/login",
+    tag = "auth",
+    request_body = LoginRequest,
+    responses(
+        (status = 200, description = "Login successful", body = AuthResponse),
+        (status = 401, description = "Invalid credentials"),
+    )
+)]
+pub(crate) async fn login(
     State(state): State<AppState>,
     Json(payload): Json<LoginRequest>,
 ) -> AppResult<Json<AuthResponse>> {

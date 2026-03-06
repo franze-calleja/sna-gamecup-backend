@@ -8,7 +8,15 @@ pub fn router() -> Router<AppState> {
 }
 
 /// GET /health — simple liveness probe.
-async fn health_check() -> Json<Value> {
+#[utoipa::path(
+    get,
+    path = "/api/v1/health",
+    tag = "health",
+    responses(
+        (status = 200, description = "Service is healthy"),
+    )
+)]
+pub(crate) async fn health_check() -> Json<Value> {
     Json(json!({
         "status": "ok",
         "service": "sna-game-cup-backend",

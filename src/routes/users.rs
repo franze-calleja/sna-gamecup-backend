@@ -19,7 +19,17 @@ pub fn router() -> Router<AppState> {
 }
 
 /// GET /users/me — returns the authenticated user's profile.
-async fn get_me(
+#[utoipa::path(
+    get,
+    path = "/api/v1/users/me",
+    tag = "users",
+    security(("bearer_auth" = [])),
+    responses(
+        (status = 200, description = "Current user's profile", body = UserResponse),
+        (status = 401, description = "Missing or invalid token"),
+    )
+)]
+pub(crate) async fn get_me(
     State(state): State<AppState>,
     auth_user: AuthUser,
 ) -> AppResult<Json<UserResponse>> {
@@ -33,7 +43,21 @@ async fn get_me(
 }
 
 /// GET /users/:id — returns a user by ID.
-async fn get_user_by_id(
+#[utoipa::path(
+    get,
+    path = "/api/v1/users/{id}",
+    tag = "users",
+    security(("bearer_auth" = [])),
+    params(
+        ("id" = Uuid, Path, description = "User UUID")
+    ),
+    responses(
+        (status = 200, description = "User profile", body = UserResponse),
+        (status = 401, description = "Missing or invalid token"),
+        (status = 404, description = "User not found"),
+    )
+)]
+pub(crate) async fn get_user_by_id(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
 ) -> AppResult<Json<UserResponse>> {
