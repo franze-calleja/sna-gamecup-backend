@@ -2,7 +2,9 @@ pub mod auth;
 pub mod games;
 pub mod health;
 pub mod players;
+pub mod quotes;
 pub mod sessions;
+pub mod stats;
 pub mod users;
 
 use axum::Router;
@@ -18,4 +20,6 @@ pub fn api_router() -> Router<AppState> {
         .nest("/players", players::router())
         .nest("/games", games::router())
         .nest("/sessions", sessions::router())
+        .nest("/stats", stats::router())
+        .nest("/quotes", quotes::router())
 }
