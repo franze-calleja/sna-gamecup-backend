@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod health;
+pub mod players;
 pub mod users;
 
 use axum::Router;
@@ -12,4 +13,5 @@ pub fn api_router() -> Router<AppState> {
         .nest("/health", health::router())
         .nest("/auth", auth::router())
         .nest("/users", users::router())
+        .nest("/players", players::router())
 }
